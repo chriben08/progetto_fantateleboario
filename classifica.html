@@ -1,0 +1,30 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+      <h2>Classifica</h2>
+      <div class="class-tabs">
+        <button class="class-tab active" onclick="switchClassTab('generale')">Classifica Generale</button>
+        <button class="class-tab" onclick="switchClassTab('giornata')">Classifica di Giornata</button>
+      </div>
+
+      <div class="class-panel active" id="classpanel-generale">
+        <table class="ranking-table" id="classificaGeneraleTable">
+          <thead><tr><th>#</th><th>Nickname</th><th>Squadra Fantasy</th><th>Tot. Punti</th></tr></thead>
+          <tbody id="classificaGeneraleBody"></tbody>
+        </table>
+      </div>
+
+      <div class="class-panel" id="classpanel-giornata">
+        <div class="form-group" style="max-width:200px;margin-bottom:20px;">
+          <label>Seleziona Giornata</label>
+          <select id="classGiornataSelect" onchange="renderClassificaGiornata()"><option value="">—</option></select>
+        </div>
+        <table class="ranking-table" id="classificaGiornataTable">
+          <thead><tr><th>#</th><th>Nickname</th><th>Squadra Fantasy</th><th>Punti Giornata</th></tr></thead>
+          <tbody id="classificaGiornataBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor</div>
+{% endblock %}
+

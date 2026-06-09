@@ -1,0 +1,44 @@
+﻿/* Pagine separate */
+.hidden { display: none !important; }
+.home-hero-panel { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr); gap: 20px; align-items: stretch; margin-bottom: 24px; }
+.home-hero-copy { background: var(--scuro); color: white; border-radius: 20px; padding: 28px; box-shadow: var(--ombra); }
+.home-kicker { color: var(--giallo) !important; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 0.78rem; margin-bottom: 8px; }
+.home-hero-copy h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.6rem; line-height: 1; letter-spacing: 1px; margin-bottom: 12px; }
+.home-hero-copy p { color: rgba(255,255,255,0.78); max-width: 620px; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.home-actions a { text-decoration: none; }
+.home-status-card { margin: 0; min-height: 100%; }
+.home-dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; margin-bottom: 24px; }
+.home-card { margin-bottom: 0; }
+.home-how-card { grid-row: span 2; }
+.compact-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.timeline-compact { display: grid; gap: 10px; }
+.timeline-compact div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--grigio); }
+.timeline-compact div:last-child { border-bottom: 0; }
+.timeline-compact strong { color: var(--verde); white-space: nowrap; }
+.timeline-compact span { color: #666; text-align: right; }
+.compact-rules { margin-bottom: 0; }
+.compact-rules .rule-icon { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--verde); color: white; font-weight: 800; font-size: 0.82rem; }
+.home-score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.teams-home-card { margin-top: 24px; }
+@media(max-width: 760px) { .home-hero-panel, .home-dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; margin-bottom: 24px; } .home-hero-copy h2 { font-size: 2.1rem; } .compact-steps { grid-template-columns: 1fr; } .timeline-compact div { align-items: flex-start; flex-direction: column; gap: 2px; } .timeline-compact span { text-align: left; } }
+
+
+
+.home-dashboard-balanced { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.home-list-tight { display: grid; gap: 12px; margin-bottom: 0; }
+.home-list-tight li { margin-bottom: 0; }
+.home-rules-card { margin-top: 0; }
+.home-rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin-bottom: 0; }
+.home-rules-grid li { margin-bottom: 0; align-items: flex-start; }
+.home-rules-grid .rule-icon,
+.home-list-tight .rule-icon { flex: 0 0 28px; text-align: center; }
+.home-score-grid-full { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.teams-home-card-inline { max-height: 620px; overflow: auto; }
+
+@media(max-width: 900px) {
+  .home-dashboard-balanced,
+  .home-rules-grid { grid-template-columns: 1fr; }
+  .home-score-grid-full { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .teams-home-card-inline { max-height: none; overflow: visible; }
+}

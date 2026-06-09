@@ -1,0 +1,70 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+      <h2>La Mia Squadra</h2>
+      <div id="formazioneAlert" class="hidden"></div>
+
+      <div id="formazioneLockMsg" class="hidden alert alert-warn">
+        🔒 Le rose sono chiuse. La giornata non è aperta oppure è già scaduta la deadline (sabato ore 12:00).
+      </div>
+
+      <div id="formazioneForm">
+        <div class="form-group" id="utentePickWrap">
+          <label>Il tuo Account</label>
+          <div id="utenteLoggedInfo" style="padding:8px 12px;border-radius:8px;background:var(--card-bg,#1a2a14);border:1px solid var(--verde,#4caf50);color:var(--text,#eee);font-weight:600;">—</div>
+        </div>
+        <div id="formazioneLockLogin" class="hidden alert alert-warn">
+          🔒 Devi effettuare l'accesso per poter inviare la tua formazione.
+        </div>
+
+        <div class="formation-grid" id="formationGrid">
+          <div class="role-card" id="card-P">
+            <div class="role-icon">🧤</div>
+            <h3>Portiere</h3>
+            <div class="role-avatar-wrap" id="av-P">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><!-- placeholder --><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-P">—</div>
+            <div class="selected-team" id="selt-P"></div>
+            <div class="search-select-wrap" id="ss-P"></div>
+          </div>
+          <div class="role-card" id="card-D">
+            <div class="role-icon">🛡️</div>
+            <h3>Difensore</h3>
+            <div class="role-avatar-wrap" id="av-D">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-D">—</div>
+            <div class="selected-team" id="selt-D"></div>
+            <div class="search-select-wrap" id="ss-D"></div>
+          </div>
+          <div class="role-card" id="card-C">
+            <div class="role-icon">⚙️</div>
+            <h3>Centrocampista</h3>
+            <div class="role-avatar-wrap" id="av-C">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-C">—</div>
+            <div class="selected-team" id="selt-C"></div>
+            <div class="search-select-wrap" id="ss-C"></div>
+          </div>
+          <div class="role-card" id="card-A">
+            <div class="role-icon">⚡</div>
+            <h3>Attaccante</h3>
+            <div class="role-avatar-wrap" id="av-A">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-A">—</div>
+            <div class="selected-team" id="selt-A"></div>
+            <div class="search-select-wrap" id="ss-A"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-accent" onclick="salvaFormazione()">💾 Salva Squadra</button>
+          <span id="formazioneSaveTime" style="font-size:0.82rem;color:#888;"></span>
+        </div>
+      </div>
+    </div>
+{% endblock %}
+

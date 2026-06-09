@@ -1,0 +1,85 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor - Orizzontale</div>
+
+<section class="home-hero-panel">
+  <div class="home-hero-copy">
+    <p class="home-kicker">Fantasy gratuito Teleboario</p>
+    <h2>Schiera 4 giocatori, segui il calcio locale, scala la classifica.</h2>
+    <p>Una formazione semplice ogni settimana: portiere, difensore, centrocampista e attaccante. I risultati reali diventano punti per la tua squadra fantasy.</p>
+    <div class="home-actions">
+      <a class="btn btn-primary" href="/accesso">Registrati / Accedi</a>
+      <a class="btn btn-accent" href="/classifica">Classifica</a>
+    </div>
+  </div>
+  <div id="giornataStatusCard" class="giornata-card home-status-card">
+    <div>
+      <div class="gn" id="homeGiornataNum">Giornata -</div>
+      <div class="gs" id="homeGiornataDates"></div>
+    </div>
+    <div id="homeGiornataChip"></div>
+  </div>
+</section>
+
+<section class="home-dashboard home-dashboard-balanced">
+  <article class="card home-card">
+    <h2>Come Funziona</h2>
+    <p>Partecipa gratis al fantasy dedicato alle squadre locali seguite da Teleboario. Ogni settimana scegli 4 giocatori, uno per ruolo, e guadagna punti in base alle loro prestazioni reali in campo.</p>
+    <div class="steps compact-steps">
+      <div class="step"><div class="step-num">01</div><h3>Registrati</h3><p>Crea il tuo account con nickname e dati di contatto.</p></div>
+      <div class="step"><div class="step-num">02</div><h3>Schiera</h3><p>Ogni giornata scegli 1 portiere, 1 difensore, 1 centrocampista, 1 attaccante.</p></div>
+      <div class="step"><div class="step-num">03</div><h3>Guadagna Punti</h3><p>Gol, vittoria, porta inviolata, ammonizioni e altro determinano il tuo punteggio.</p></div>
+      <div class="step"><div class="step-num">04</div><h3>Scala la Classifica</h3><p>I punti si accumulano settimana dopo settimana. Vince chi ne totalizza di più.</p></div>
+    </div>
+  </article>
+
+  <article class="card home-card">
+    <h2>Ciclo Settimanale</h2>
+    <ul class="rules-list home-list-tight">
+      <li><span class="rule-icon">📅</span><span class="rule-text"><strong>Lunedì ore 12:00</strong> — Apertura giornata, puoi creare la tua rosa.</span></li>
+      <li><span class="rule-icon">✏️</span><span class="rule-text"><strong>Lun–Sab</strong> — Modifica la rosa quante volte vuoi.</span></li>
+      <li><span class="rule-icon">🔒</span><span class="rule-text"><strong>Sabato ore 12:00</strong> — Chiusura rose, nessuna modifica possibile.</span></li>
+      <li><span class="rule-icon">📊</span><span class="rule-text"><strong>Lunedì mattina</strong> — La redazione inserisce i risultati e pubblica la classifica.</span></li>
+    </ul>
+  </article>
+</section>
+
+<section class="card home-rules-card">
+  <h2>Regole del Gioco</h2>
+  <ul class="rules-list home-rules-grid">
+    <li><span class="rule-icon">🔢</span><span class="rule-text"><strong>4 giocatori a giornata:</strong> scegli esattamente 1 portiere, 1 difensore, 1 centrocampista e 1 attaccante.</span></li>
+    <li><span class="rule-icon">⛔</span><span class="rule-text"><strong>Una squadra reale al massimo:</strong> non puoi schierare due giocatori della stessa società nella stessa giornata.</span></li>
+    <li><span class="rule-icon">🏟️</span><span class="rule-text"><strong>Solo squadre Teleboario:</strong> sono disponibili esclusivamente i giocatori delle squadre seguite dalla redazione.</span></li>
+    <li><span class="rule-icon">⏱️</span><span class="rule-text"><strong>Deadline:</strong> la formazione va salvata entro sabato ore 12:00. Puoi modificare la rosa più volte fino alla chiusura.</span></li>
+    <li><span class="rule-icon">📰</span><span class="rule-text"><strong>Fonte risultati:</strong> risultati, marcatori ed eventi delle partite vengono recuperati dal Giornale di Brescia, così tutti gli utenti hanno un riferimento unico.</span></li>
+    <li><span class="rule-icon">🔕</span><span class="rule-text"><strong>Non sceso in campo = 0 punti:</strong> se il tuo giocatore non gioca non ricevi malus, ma nemmeno bonus.</span></li>
+    <li><span class="rule-icon">🏆</span><span class="rule-text"><strong>Classifica unica:</strong> i punti si accumulano per tutto il campionato. Vince chi totalizza il punteggio più alto a fine stagione.</span></li>
+    <li><span class="rule-icon">🆓</span><span class="rule-text"><strong>Gratuito e senza aste:</strong> non esistono budget né aste. Ogni giocatore è liberamente selezionabile ogni settimana.</span></li>
+    <li><span class="rule-icon">⚖️</span><span class="rule-text"><strong>Spareggio:</strong> a parità di punti precede chi ha salvato la rosa per primo (timestamp di primo invio o ultimo aggiornamento valido).</span></li>
+  </ul>
+</section>
+
+<section class="home-dashboard home-dashboard-balanced">
+  <article class="card home-card score-card">
+    <h2>Tabella Punteggi</h2>
+    <div class="score-grid home-score-grid-full">
+      <div class="score-item bonus"><div class="value">+3</div><div class="label">Gol segnato</div></div>
+      <div class="score-item bonus"><div class="value">+1</div><div class="label">Porta inviolata (P)</div></div>
+      <div class="score-item bonus"><div class="value">+1</div><div class="label">Vittoria squadra (D/C/A)</div></div>
+      <div class="score-item"><div class="value" style="color:#888">0</div><div class="label">Pareggio (D/C/A)</div></div>
+      <div class="score-item malus"><div class="value">−1</div><div class="label">Sconfitta (D/C/A)</div></div>
+      <div class="score-item malus"><div class="value">−1</div><div class="label">Gol subito (P)</div></div>
+      <div class="score-item malus"><div class="value">−1</div><div class="label">Espulsione</div></div>
+      <div class="score-item malus"><div class="value">−1</div><div class="label">Autogol</div></div>
+    </div>
+    <p style="margin-top:16px;font-size:0.85rem;color:#888;">Nota: i punti per vittoria/sconfitta si applicano a difensori, centrocampisti e attaccanti. Per i portieri vale il sistema porta inviolata / gol subiti.</p>
+  </article>
+
+  <article class="card home-card teams-home-card-inline">
+    <h2>Squadre Disponibili</h2>
+    <div id="squadreList" class="player-list"></div>
+  </article>
+</section>
+
+<div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor — Centro Pagina</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+      <h2>Cerca Giocatori</h2>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Scrivi nome o squadra..." oninput="cercaGiocatori()" />
+        <select id="filterRuolo" onchange="cercaGiocatori()" style="padding:13px 16px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;background:var(--bianco);min-width:150px;">
+          <option value="">Tutti i ruoli</option>
+          <option value="P">Portieri</option>
+          <option value="D">Difensori</option>
+          <option value="C">Centrocampisti</option>
+          <option value="A">Attaccanti</option>
+        </select>
+        <select id="filterSquadra" onchange="cercaGiocatori()" style="padding:13px 16px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;background:var(--bianco);min-width:150px;">
+          <option value="">Tutte le squadre</option>
+        </select>
+        <button id="sortToggleBtn" onclick="toggleSortPanel()" style="padding:13px 18px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;background:var(--bianco);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+          <span id="sortBtnLabel">Ordina</span> <span style="font-size:0.75rem;opacity:0.6;">▼</span>
+        </button>
+      </div>
+
+      <!-- PANNELLO ORDINAMENTO -->
+      <div id="sortPanel" style="display:none;background:#f9f9f5;border:2px solid var(--grigio);border-radius:14px;padding:14px 16px;margin-bottom:12px;">
+        <div style="font-size:0.78rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Ordina per — clicca per ciclare: spento → ↑ → ↓</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="sort-btn" data-key="nome"      onclick="setSortKey('nome')"       >Nome</button>
+          <button class="sort-btn" data-key="punti"     onclick="setSortKey('punti')"      >Punti Totali</button>
+          <button class="sort-btn" data-key="media"     onclick="setSortKey('media')"      >Media Punti</button>
+          <button class="sort-btn" data-key="presenze"  onclick="setSortKey('presenze')"   >Presenze</button>
+          <button class="sort-btn" data-key="gol"       onclick="setSortKey('gol')"        >Gol</button>
+          <button class="sort-btn" data-key="espulsioni" onclick="setSortKey('espulsioni')" >Espulsioni</button>
+          <button class="sort-btn" data-key="autogol"   onclick="setSortKey('autogol')"    >Autogol</button>
+        </div>
+      </div>
+      <div id="giocatoriList" class="player-list"></div>
+    </div>
+{% endblock %}
+

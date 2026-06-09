@@ -1,0 +1,53 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+      <div class="admin-tabs" id="regModeTabs">
+        <button class="admin-tab active" onclick="switchRegMode('register')">Crea Account</button>
+        <button class="admin-tab" onclick="switchRegMode('login')">Accedi</button>
+      </div>
+
+      <!-- REGISTRAZIONE -->
+      <div id="regPanel">
+        <h2>Registrazione</h2>
+        <div id="regAlert" class="hidden"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nome</label><input type="text" id="regNome" placeholder="Mario" maxlength="40" /></div>
+          <div class="form-group"><label>Cognome</label><input type="text" id="regCognome" placeholder="Rossi" maxlength="40" /></div>
+        </div>
+        <div class="form-group"><label>Nickname pubblico (visibile in classifica)</label><input type="text" id="regNickname" placeholder="es. MarioGoal99" maxlength="30" /></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="regEmail" placeholder="mario@esempio.it" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="minimo 6 caratteri" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Telefono (facoltativo)</label><input type="tel" id="regTel" placeholder="+39 …" /></div>
+          <div class="form-group"><label>Comune di residenza</label><input type="text" id="regComune" placeholder="es. Darfo Boario Terme" /></div>
+        </div>
+        <div class="form-group"><label>Data di nascita</label><input type="date" id="regDob" /></div>
+        <div class="form-group"><label>Nome Squadra Fantasy</label><input type="text" id="regNomeSquadra" placeholder="es. Aquile Bergamasche" maxlength="50" /></div>
+        <label class="check-label"><input type="checkbox" id="regPrivacy" /> Ho letto l'<strong>informativa privacy</strong>. Il mio nickname sarà visibile pubblicamente nelle classifiche; nome e cognome resteranno privati.</label>
+        <label class="check-label"><input type="checkbox" id="regMarketing" /> (Facoltativo) Acconsento a ricevere comunicazioni commerciali da TeleBoario.</label>
+        <br>
+        <button class="btn btn-primary" onclick="registraUtente()">Crea Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginPanel" class="hidden">
+        <h2>Accedi</h2>
+        <div id="loginAlert" class="hidden"></div>
+        <div class="form-group"><label>Nickname o E-mail</label><input type="text" id="loginUser" placeholder="il tuo nickname o email" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="password" /></div>
+        <button class="btn btn-primary" onclick="loginUtente()">Accedi</button>
+      </div>
+
+      <!-- LOGGED IN -->
+      <div id="loggedPanel" class="hidden">
+        <div class="alert alert-success" id="loggedInfo"></div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUtente()">Esci</button>
+      </div>
+    </div>
+
+    <div class="card" id="utentiCard">
+      <h2>Partecipanti Registrati</h2>
+      <div id="utentiList" class="player-list"></div>
+    </div>
+{% endblock %}
+

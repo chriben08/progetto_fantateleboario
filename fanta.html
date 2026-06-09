@@ -1,0 +1,511 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fanta Teleboario</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fanta.css') }}" />
+</head>
+
+<body>
+
+<!-- BANNER TOP -->
+<div class="banner-top">
+  <div class="banner-placeholder banner-horizontal" style="margin-bottom:0;border-radius:0;border:none;height:60px;">
+    Spazio Banner Sponsor — Top
+  </div>
+</div>
+
+<header>
+  <h1>Fanta Teleboario</h1>
+  <p>Il fantacalcio gratuito dedicato al calcio di casa nostra.<br>Scegli 4 giocatori ogni settimana e scala la classifica.</p>
+  <div id="headerStatus" class="header-status">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText"></span>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button class="active" data-tab="home">Home</button>
+  <button data-tab="registrazione">Registrati / Accedi</button>
+  <button data-tab="miasquadra">La Mia Squadra</button>
+  <button data-tab="storicoformazioni">Storico Formazioni</button>
+  <button data-tab="classifica">Classifica</button>
+  <button data-tab="giocatori">Giocatori</button>
+  <button class="nav-redazione" data-tab="redazione">⚙ Redazione</button>
+</nav>
+
+<main>
+
+  <!-- ── HOME ──────────────────────────────────────────────────── -->
+  <div class="tab-panel active" id="tab-home">
+    <div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor — Orizzontale</div>
+
+    <div id="giornataStatusCard" class="giornata-card">
+      <div>
+        <div class="gn" id="homeGiornataNum">Giornata —</div>
+        <div class="gs" id="homeGiornataDates"></div>
+      </div>
+      <div id="homeGiornataChip"></div>
+    </div>
+
+    <div class="card">
+      <h2>Come Funziona</h2>
+      <p>Partecipa gratis al fantasy dedicato alle squadre locali seguite da Teleboario. Ogni settimana scegli 4 giocatori — uno per ruolo — e guadagna punti in base alle loro prestazioni reali in campo.</p>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><h3>Registrati</h3><p>Crea il tuo account con nickname e dati di contatto.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Schiera</h3><p>Ogni giornata scegli 1 portiere, 1 difensore, 1 centrocampista, 1 attaccante.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Guadagna Punti</h3><p>Gol, vittoria, porta inviolata, ammonizioni e altro determinano il tuo punteggio.</p></div>
+        <div class="step"><div class="step-num">04</div><h3>Scala la Classifica</h3><p>I punti si accumulano settimana dopo settimana. Vince chi ne totalizza di più.</p></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Ciclo Settimanale</h2>
+        <ul class="rules-list">
+          <li><span class="rule-icon">📅</span><span class="rule-text"><strong>Lunedì ore 12:00</strong> — Apertura giornata, puoi creare la tua rosa.</span></li>
+          <li><span class="rule-icon">✏️</span><span class="rule-text"><strong>Lun–Sab</strong> — Modifica la rosa quante volte vuoi.</span></li>
+          <li><span class="rule-icon">🔒</span><span class="rule-text"><strong>Sabato ore 12:00</strong> — Chiusura rose, nessuna modifica possibile.</span></li>
+          <li><span class="rule-icon">📊</span><span class="rule-text"><strong>Lunedì mattina</strong> — La redazione inserisce i risultati e pubblica la classifica.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Squadre Disponibili</h2>
+          <div id="squadreList" class="player-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Regole del Gioco</h2>
+      <ul class="rules-list">
+        <li><span class="rule-icon">🔢</span><span class="rule-text"><strong>4 giocatori a giornata:</strong> scegli esattamente 1 portiere, 1 difensore, 1 centrocampista e 1 attaccante.</span></li>
+        <li><span class="rule-icon">⛔</span><span class="rule-text"><strong>Una squadra reale al massimo:</strong> non puoi schierare due giocatori della stessa società nella stessa giornata.</span></li>
+        <li><span class="rule-icon">🏟️</span><span class="rule-text"><strong>Solo squadre Teleboario:</strong> sono disponibili esclusivamente i giocatori delle squadre seguite dalla redazione.</span></li>
+        <li><span class="rule-icon">⏱️</span><span class="rule-text"><strong>Deadline:</strong> la formazione va salvata entro sabato ore 12:00. Puoi modificare la rosa più volte fino alla chiusura.</span></li>
+        <li><span class="rule-icon">📰</span><span class="rule-text"><strong>Fonte risultati:</strong> risultati, marcatori ed eventi delle partite vengono recuperati dal Giornale di Brescia, così tutti gli utenti hanno un riferimento unico.</span></li>
+        <li><span class="rule-icon">🔕</span><span class="rule-text"><strong>Non sceso in campo = 0 punti:</strong> se il tuo giocatore non gioca non ricevi malus, ma nemmeno bonus.</span></li>
+        <li><span class="rule-icon">🏆</span><span class="rule-text"><strong>Classifica unica:</strong> i punti si accumulano per tutto il campionato. Vince chi totalizza il punteggio più alto a fine stagione.</span></li>
+        <li><span class="rule-icon">🆓</span><span class="rule-text"><strong>Gratuito e senza aste:</strong> non esistono budget né aste. Ogni giocatore è liberamente selezionabile ogni settimana.</span></li>
+        <li><span class="rule-icon">⚖️</span><span class="rule-text"><strong>Spareggio:</strong> a parità di punti precede chi ha salvato la rosa per primo (timestamp di primo invio o ultimo aggiornamento valido).</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Tabella Punteggi</h2>
+      <div class="score-grid">
+        <div class="score-item bonus"><div class="value">+3</div><div class="label">Gol segnato</div></div>
+        <div class="score-item bonus"><div class="value">+1</div><div class="label">Porta inviolata (P)</div></div>
+        <div class="score-item bonus"><div class="value">+1</div><div class="label">Vittoria squadra (D/C/A)</div></div>
+        <div class="score-item"><div class="value" style="color:#888">0</div><div class="label">Pareggio (D/C/A)</div></div>
+        <div class="score-item malus"><div class="value">−1</div><div class="label">Sconfitta (D/C/A)</div></div>
+        <div class="score-item malus"><div class="value">−1</div><div class="label">Gol subito (P)</div></div>
+        <div class="score-item malus"><div class="value">−1</div><div class="label">Espulsione</div></div>
+        <div class="score-item malus"><div class="value">−1</div><div class="label">Autogol</div></div>
+      </div>
+      <p style="margin-top:16px;font-size:0.85rem;color:#888;">Nota: i punti per vittoria/sconfitta si applicano a difensori, centrocampisti e attaccanti. Per i portieri vale il sistema porta inviolata / gol subiti.</p>
+    </div>
+
+    <div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor — Centro Pagina</div>
+  </div>
+
+  <!-- ── REGISTRAZIONE ─────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-registrazione">
+    <div class="card">
+      <div class="admin-tabs" id="regModeTabs">
+        <button class="admin-tab active" onclick="switchRegMode('register')">Crea Account</button>
+        <button class="admin-tab" onclick="switchRegMode('login')">Accedi</button>
+      </div>
+
+      <!-- REGISTRAZIONE -->
+      <div id="regPanel">
+        <h2>Registrazione</h2>
+        <div id="regAlert" class="hidden"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nome</label><input type="text" id="regNome" placeholder="Mario" maxlength="40" /></div>
+          <div class="form-group"><label>Cognome</label><input type="text" id="regCognome" placeholder="Rossi" maxlength="40" /></div>
+        </div>
+        <div class="form-group"><label>Nickname pubblico (visibile in classifica)</label><input type="text" id="regNickname" placeholder="es. MarioGoal99" maxlength="30" /></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="regEmail" placeholder="mario@esempio.it" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="minimo 6 caratteri" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Telefono (facoltativo)</label><input type="tel" id="regTel" placeholder="+39 …" /></div>
+          <div class="form-group"><label>Comune di residenza</label><input type="text" id="regComune" placeholder="es. Darfo Boario Terme" /></div>
+        </div>
+        <div class="form-group"><label>Data di nascita</label><input type="date" id="regDob" /></div>
+        <div class="form-group"><label>Nome Squadra Fantasy</label><input type="text" id="regNomeSquadra" placeholder="es. Aquile Bergamasche" maxlength="50" /></div>
+        <label class="check-label"><input type="checkbox" id="regPrivacy" /> Ho letto l'<strong>informativa privacy</strong>. Il mio nickname sarà visibile pubblicamente nelle classifiche; nome e cognome resteranno privati.</label>
+        <label class="check-label"><input type="checkbox" id="regMarketing" /> (Facoltativo) Acconsento a ricevere comunicazioni commerciali da TeleBoario.</label>
+        <br>
+        <button class="btn btn-primary" onclick="registraUtente()">Crea Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginPanel" class="hidden">
+        <h2>Accedi</h2>
+        <div id="loginAlert" class="hidden"></div>
+        <div class="form-group"><label>Nickname o E-mail</label><input type="text" id="loginUser" placeholder="il tuo nickname o email" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="password" /></div>
+        <button class="btn btn-primary" onclick="loginUtente()">Accedi</button>
+      </div>
+
+      <!-- LOGGED IN -->
+      <div id="loggedPanel" class="hidden">
+        <div class="alert alert-success" id="loggedInfo"></div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUtente()">Esci</button>
+      </div>
+    </div>
+
+    <div class="card" id="utentiCard">
+      <h2>Partecipanti Registrati</h2>
+      <div id="utentiList" class="player-list"></div>
+    </div>
+  </div>
+
+  <!-- ── FORMAZIONE ─────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-miasquadra">
+    <div class="card">
+      <h2>La Mia Squadra</h2>
+      <div id="formazioneAlert" class="hidden"></div>
+
+      <div id="formazioneLockMsg" class="hidden alert alert-warn">
+        🔒 Le rose sono chiuse. La giornata non è aperta oppure è già scaduta la deadline (sabato ore 12:00).
+      </div>
+
+      <div id="formazioneForm">
+        <div class="form-group" id="utentePickWrap">
+          <label>Il tuo Account</label>
+          <div id="utenteLoggedInfo" style="padding:8px 12px;border-radius:8px;background:var(--card-bg,#1a2a14);border:1px solid var(--verde,#4caf50);color:var(--text,#eee);font-weight:600;">—</div>
+        </div>
+        <div id="formazioneLockLogin" class="hidden alert alert-warn">
+          🔒 Devi effettuare l'accesso per poter inviare la tua formazione.
+        </div>
+
+        <div class="formation-grid" id="formationGrid">
+          <div class="role-card" id="card-P">
+            <div class="role-icon">🧤</div>
+            <h3>Portiere</h3>
+            <div class="role-avatar-wrap" id="av-P">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><!-- placeholder --><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-P">—</div>
+            <div class="selected-team" id="selt-P"></div>
+            <div class="search-select-wrap" id="ss-P"></div>
+          </div>
+          <div class="role-card" id="card-D">
+            <div class="role-icon">🛡️</div>
+            <h3>Difensore</h3>
+            <div class="role-avatar-wrap" id="av-D">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-D">—</div>
+            <div class="selected-team" id="selt-D"></div>
+            <div class="search-select-wrap" id="ss-D"></div>
+          </div>
+          <div class="role-card" id="card-C">
+            <div class="role-icon">⚙️</div>
+            <h3>Centrocampista</h3>
+            <div class="role-avatar-wrap" id="av-C">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-C">—</div>
+            <div class="selected-team" id="selt-C"></div>
+            <div class="search-select-wrap" id="ss-C"></div>
+          </div>
+          <div class="role-card" id="card-A">
+            <div class="role-icon">⚡</div>
+            <h3>Attaccante</h3>
+            <div class="role-avatar-wrap" id="av-A">
+              <div class="avatar-svg avatar-lg" style="opacity:0.3;"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="15" r="8" fill="#2d6e1a"/><ellipse cx="22" cy="34" rx="13" ry="9" fill="#2d6e1a"/></svg></div>
+            </div>
+            <div class="selected-name" id="sel-A">—</div>
+            <div class="selected-team" id="selt-A"></div>
+            <div class="search-select-wrap" id="ss-A"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-accent" onclick="salvaFormazione()">💾 Salva Squadra</button>
+          <span id="formazioneSaveTime" style="font-size:0.82rem;color:#888;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-storicoformazioni">
+    <div class="card">
+      <h2>Storico Formazioni</h2>
+      <div id="myTeamUserPick" class="form-group" style="max-width:340px;">
+        <label>Seleziona Partecipante</label>
+        <select id="myTeamUser" onchange="renderStoricoFormazioni()"><option value="">— seleziona —</option></select>
+      </div>
+      <div id="storicoList"></div>
+    </div>
+  </div>
+
+  <!-- ── CLASSIFICA ─────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-classifica">
+    <div class="card">
+      <h2>Classifica</h2>
+      <div class="class-tabs">
+        <button class="class-tab active" onclick="switchClassTab('generale')">Classifica Generale</button>
+        <button class="class-tab" onclick="switchClassTab('giornata')">Classifica di Giornata</button>
+      </div>
+
+      <div class="class-panel active" id="classpanel-generale">
+        <table class="ranking-table" id="classificaGeneraleTable">
+          <thead><tr><th>#</th><th>Nickname</th><th>Squadra Fantasy</th><th>Tot. Punti</th></tr></thead>
+          <tbody id="classificaGeneraleBody"></tbody>
+        </table>
+      </div>
+
+      <div class="class-panel" id="classpanel-giornata">
+        <div class="form-group" style="max-width:200px;margin-bottom:20px;">
+          <label>Seleziona Giornata</label>
+          <select id="classGiornataSelect" onchange="renderClassificaGiornata()"><option value="">—</option></select>
+        </div>
+        <table class="ranking-table" id="classificaGiornataTable">
+          <thead><tr><th>#</th><th>Nickname</th><th>Squadra Fantasy</th><th>Punti Giornata</th></tr></thead>
+          <tbody id="classificaGiornataBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="banner-placeholder banner-horizontal">Spazio Banner Sponsor</div>
+  </div>
+
+  <!-- ── GIOCATORI ──────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-giocatori">
+    <div class="card">
+      <h2>Cerca Giocatori</h2>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Scrivi nome o squadra..." oninput="cercaGiocatori()" />
+        <select id="filterRuolo" onchange="onFilterRuoloChange()" style="padding:13px 16px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;background:var(--bianco);min-width:150px;">
+          <option value="">Tutti i ruoli</option>
+          <option value="P">Portieri</option>
+          <option value="D">Difensori</option>
+          <option value="C">Centrocampisti</option>
+          <option value="A">Attaccanti</option>
+        </select>
+        <select id="filterGolSubiti" onchange="cercaGiocatori()" style="display:none;padding:13px 16px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;background:var(--bianco);min-width:170px;">
+          <option value="">Tutti i gol subiti</option>
+          <option value="0">0 gol subiti</option>
+          <option value="1">≤ 1 gol subito</option>
+          <option value="2">≤ 2 gol subiti</option>
+          <option value="3">≤ 3 gol subiti</option>
+          <option value="5">≤ 5 gol subiti</option>
+        </select>
+        <select id="filterSquadra" onchange="cercaGiocatori()" style="padding:13px 16px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;background:var(--bianco);min-width:150px;">
+          <option value="">Tutte le squadre</option>
+        </select>
+        <button id="sortToggleBtn" onclick="toggleSortPanel()" style="padding:13px 18px;border:2px solid var(--grigio);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;background:var(--bianco);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+          <span id="sortBtnLabel">Ordina</span> <span style="font-size:0.75rem;opacity:0.6;">▼</span>
+        </button>
+      </div>
+
+      <!-- PANNELLO ORDINAMENTO -->
+      <div id="sortPanel" style="display:none;background:#f9f9f5;border:2px solid var(--grigio);border-radius:14px;padding:14px 16px;margin-bottom:12px;">
+        <div style="font-size:0.78rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Ordina per — clicca per ciclare: spento → ↑ → ↓</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="sort-btn" data-key="nome"      onclick="setSortKey('nome')"       >Nome</button>
+          <button class="sort-btn" data-key="punti"     onclick="setSortKey('punti')"      >Punti Totali</button>
+          <button class="sort-btn" data-key="media"     onclick="setSortKey('media')"      >Media Punti</button>
+          <button class="sort-btn" data-key="presenze"  onclick="setSortKey('presenze')"   >Presenze</button>
+          <button class="sort-btn" data-key="gol"       onclick="setSortKey('gol')">Gol</button>
+          <button class="sort-btn" data-key="golSubiti" onclick="setSortKey('golSubiti')" id="sortBtnGolSubiti" style="display:none;">Gol Subiti</button>
+          <button class="sort-btn" data-key="espulsioni" onclick="setSortKey('espulsioni')" >Espulsioni</button>
+          <button class="sort-btn" data-key="autogol"   onclick="setSortKey('autogol')"    >Autogol</button>
+        </div>
+      </div>
+      <div id="giocatoriList" class="player-list"></div>
+    </div>
+  </div>
+  <div id="modalStats" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;">
+    <div style="background:white;border-radius:20px;padding:30px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;position:relative;">
+      <button onclick="document.getElementById('modalStats').style.display='none'" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#888;">✕</button>
+      <div id="modalStatsContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ROSA SQUADRA -->
+  <div id="modalSquadra" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;align-items:center;justify-content:center;" onclick="if(event.target===this)chiudiModalSquadra()">
+    <div class="team-modal-panel" style="background:white;border-radius:20px;padding:30px;max-width:560px;width:92%;max-height:82vh;overflow-y:auto;position:relative;">
+      <button class="modal-close-btn" onclick="chiudiModalSquadra()" aria-label="Chiudi rosa squadra">✕</button>
+      <div id="modalSquadraContent"></div>
+    </div>
+  </div>
+
+  <!-- ── REDAZIONE ──────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-redazione">
+
+    <!-- LOGIN REDAZIONE -->
+    <div id="redazioneLogin" class="card redazione-login">
+      <div class="lock-icon">🔐</div>
+      <h2 style="text-align:center;">Accesso Redazione</h2>
+      <p style="text-align:center;margin-bottom:20px;">Area riservata al personale TeleBoario.</p>
+      <div id="redLoginAlert" class="hidden"></div>
+      <div class="form-group"><label>Username Redazione</label><input type="text" id="redUsername" placeholder="redazione" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="redPassword" placeholder="password" onkeydown="if(event.key==='Enter')loginRedazione()" /></div>
+      <button class="btn btn-primary" onclick="loginRedazione()">Accedi</button>
+    </div>
+
+    <!-- PANNELLO REDAZIONE -->
+    <div id="redazionePannello" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;color:var(--verde);">Pannello Redazione</h2>
+          <p style="font-size:0.85rem;color:#888;">Area riservata TeleBoario</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logoutRedazione()">Esci</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('giornate')">Giornate</button>
+        <button class="admin-tab" onclick="switchAdminTab('risultati')">Inserisci Risultati</button>
+        <button class="admin-tab" onclick="switchAdminTab('giocatori_admin')">Gestione Giocatori</button>
+        <button class="admin-tab" onclick="switchAdminTab('utenti_admin')">Utenti</button>
+      </div>
+
+      <!-- GIORNATE -->
+      <div class="admin-panel active" id="apanel-giornate">
+        <div class="card">
+          <h2>Gestione Giornate</h2>
+          <div id="giornataAdminInfo" class="alert alert-info" style="margin-bottom:16px;"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+            <button class="btn btn-primary" onclick="apriGiornata()">📅 Apri Nuova Giornata</button>
+            <button class="btn btn-danger" onclick="chiudiGiornata()">🔒 Chiudi Giornata (override)</button>
+            <button class="btn btn-accent" onclick="pubblicaClassifica()">📊 Pubblica Classifica</button>
+            <button class="btn btn-danger" onclick="terminaStagione()" style="background:#7b1a1a;">🏁 Termina Stagione</button>
+          </div>
+          <div id="giornateList" class="player-list"></div>
+          <div id="adminStagioneAlert" class="hidden" style="margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <!-- RISULTATI -->
+      <div class="admin-panel" id="apanel-risultati">
+        <div class="card">
+          <h2>Inserisci Risultati Giornata</h2>
+          <div id="risultatiAlert" class="hidden"></div>
+          <div class="form-group" style="max-width:200px;margin-bottom:20px;">
+            <label>Giornata</label>
+            <select id="selGiornataRis"><option value="">—</option></select>
+          </div>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Esiti Squadre</h3>
+          <table class="esiti-table" id="esitiTable">
+            <thead><tr><th>Squadra</th><th>Esito</th></tr></thead>
+            <tbody id="esitiBody"></tbody>
+          </table>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin:20px 0 12px;">✅ Giocatori Scesi in Campo</h3>
+          <p style="font-size:0.85rem;color:#888;margin-bottom:12px;">Seleziona solo i giocatori che hanno effettivamente giocato. Solo questi riceveranno punti bonus vittoria/sconfitta e porta inviolata.</p>
+          <div class="search-row" style="margin-bottom:10px;">
+            <input type="text" id="searchGiocatoriCampo" placeholder="Filtra per nome o squadra..." oninput="filtraGiocatoriCampo()" style="flex:1;padding:10px 14px;border:2px solid var(--grigio);border-radius:10px;font-family:'DM Sans',sans-serif;" />
+            <button class="btn btn-sm" style="background:var(--verde);color:white;border:none;" onclick="selezionaTuttiGiocatori(true)">Tutti</button>
+            <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);" onclick="selezionaTuttiGiocatori(false)">Nessuno</button>
+          </div>
+          <div id="giocatoriCampoList" style="max-height:300px;overflow-y:auto;border:2px solid var(--grigio);border-radius:12px;padding:8px;"></div>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin:20px 0 12px;">Gol Segnati</h3>
+          <div id="golEntries"></div>
+          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('gol')">+ Aggiungi Marcatore</button>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:8px;">🧤 Portieri — Gol Subiti</h3>
+          <p style="font-size:0.83rem;color:#888;margin-bottom:8px;">Inserisci solo i portieri che hanno subito gol. Chi è in campo e non è in questa lista otterrà <strong style="color:var(--verde)">+1 porta inviolata</strong>.</p>
+          <div id="golSubitiEntries"></div>
+          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:12px;" onclick="addEventEntry('golsubiti')">+ Aggiungi Portiere con Gol Subiti</button>
+
+          <div id="portaInviolataPreview" style="background:#f0f9eb;border:2px solid var(--verde3);border-radius:12px;padding:14px;margin-bottom:16px;display:none;">
+            <strong style="color:var(--verde);font-size:0.95rem;">🧤 Porta Inviolata — Portieri che la ricevono:</strong>
+            <div id="portaInviolataList" style="margin-top:8px;font-size:0.88rem;color:#333;"></div>
+          </div>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Espulsioni</h3>
+          <div id="espulsiEntries"></div>
+          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('esp')">+ Aggiungi Espulsione</button>
+
+          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Autogol</h3>
+          <div id="autogolEntries"></div>
+          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('autogol')">+ Aggiungi Autogol</button>
+
+          <div style="margin-top:20px;">
+            <button class="btn btn-primary" onclick="salvaRisultati()">💾 Salva e Calcola Punteggi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GESTIONE GIOCATORI -->
+      <div class="admin-panel" id="apanel-giocatori_admin">
+        <div class="card">
+          <h2>Gestione Giocatori</h2>
+          <p style="margin-bottom:16px;">Aggiungi, modifica o disattiva giocatori nell'archivio.</p>
+          <div id="adminGiocAlert" class="hidden"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Nome</label><input type="text" id="agNome" placeholder="Mario" /></div>
+            <div class="form-group"><label>Cognome</label><input type="text" id="agCognome" placeholder="Rossi" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Squadra</label>
+              <select id="agSquadra"><option value="">—</option></select>
+            </div>
+            <div class="form-group">
+              <label>Ruolo</label>
+              <select id="agRuolo">
+                <option value="">—</option>
+                <option value="P">Portiere</option>
+                <option value="D">Difensore</option>
+                <option value="C">Centrocampista</option>
+                <option value="A">Attaccante</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="aggiungiGiocatore()">+ Aggiungi Giocatore</button>
+        </div>
+        <div class="card">
+          <h2>Archivio Giocatori</h2>
+          <div class="search-row">
+            <input type="text" id="adminSearchG" placeholder="Cerca nome o squadra…" oninput="renderAdminGiocatori()" />
+          </div>
+          <div id="adminGiocList" class="player-list"></div>
+        </div>
+      </div>
+
+      <!-- UTENTI -->
+      <div class="admin-panel" id="apanel-utenti_admin">
+        <div class="card">
+          <h2>Utenti Registrati</h2>
+          <div id="adminUtentiList" class="player-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div style="text-align:center;padding:10px 20px;">
+  <div class="banner-placeholder banner-bottom">Spazio Banner Sponsor — Fondo Pagina</div>
+</div>
+<footer style="text-align:center;padding:20px;color:#aaa;font-size:0.85rem;">
+  Fanta Teleboario © 2026 — Calcio locale camuno
+</footer>
+  <script src="{{ url_for('static', filename='js/data.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/helpers.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/select.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/formation.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/my-team.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/standings.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/init.js') }}"></script>
+
+</body>
+</html>
+
+
+

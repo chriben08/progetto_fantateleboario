@@ -1,0 +1,7 @@
+﻿/* Stili delle pagine interne.
+   Le regole storiche condivise sono in base.css; le nuove regole della home sono in home.css.
+   Aggiungere qui personalizzazioni mirate per classifica, giocatori, squadra, storico e redazione. */
+
+/* Link privati: invisibili fino al ripristino della sessione utente. */
+.nav-private { display: none; }
+.nav-private.is-visible { display: inline-flex; }

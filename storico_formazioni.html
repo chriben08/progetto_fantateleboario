@@ -1,0 +1,12 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+      <h2>Storico Formazioni</h2>
+      <div id="myTeamUserPick" class="form-group" style="max-width:340px;">
+        <label>Seleziona Partecipante</label>
+        <select id="myTeamUser" onchange="renderStoricoFormazioni()"><option value="">— seleziona —</option></select>
+      </div>
+      <div id="storicoList"></div>
+    </div>
+{% endblock %}
+
