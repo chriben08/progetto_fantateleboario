@@ -49,50 +49,21 @@
         <div class="card">
           <h2>Inserisci Risultati Giornata</h2>
           <div id="risultatiAlert" class="hidden"></div>
-          <div class="form-group" style="max-width:200px;margin-bottom:20px;">
-            <label>Giornata</label>
-            <select id="selGiornataRis"><option value="">—</option></select>
+          <div class="form-row" style="align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+            <div class="form-group" style="max-width:220px;margin-bottom:0;">
+              <label>Giornata</label>
+              <select id="selGiornataRis" onchange="renderRisultatiSquadre()"><option value="">&mdash;</option></select>
+            </div>
+            <div class="search-row" style="flex:1;min-width:220px;margin-bottom:0;">
+              <input type="text" id="searchRisSquadra" placeholder="Cerca squadra o giocatore..." oninput="filtraRisSquadre()" style="flex:1;padding:10px 14px;border:2px solid var(--grigio);border-radius:10px;font-family:'DM Sans',sans-serif;" />
+            </div>
           </div>
+          <p style="font-size:0.85rem;color:#888;margin-bottom:16px;">Imposta l'esito di ogni squadra: si aprir&agrave; il men&ugrave; con tutta la rosa, da cui inserire gli eventi (presenza, gol, assist, ammonizione, espulsione, autogol e gol subiti per i portieri). Ogni partita si gestisce in modo indipendente.</p>
 
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Esiti Squadre</h3>
-          <table class="esiti-table" id="esitiTable">
-            <thead><tr><th>Squadra</th><th>Esito</th></tr></thead>
-            <tbody id="esitiBody"></tbody>
-          </table>
-
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin:20px 0 12px;">✅ Giocatori Scesi in Campo</h3>
-          <p style="font-size:0.85rem;color:#888;margin-bottom:12px;">Seleziona solo i giocatori che hanno effettivamente giocato. Solo questi riceveranno punti bonus vittoria/sconfitta e porta inviolata.</p>
-          <div class="search-row" style="margin-bottom:10px;">
-            <input type="text" id="searchGiocatoriCampo" placeholder="Filtra per nome o squadra..." oninput="filtraGiocatoriCampo()" style="flex:1;padding:10px 14px;border:2px solid var(--grigio);border-radius:10px;font-family:'DM Sans',sans-serif;" />
-            <button class="btn btn-sm" style="background:var(--verde);color:white;border:none;" onclick="selezionaTuttiGiocatori(true)">Tutti</button>
-            <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);" onclick="selezionaTuttiGiocatori(false)">Nessuno</button>
-          </div>
-          <div id="giocatoriCampoList" style="max-height:300px;overflow-y:auto;border:2px solid var(--grigio);border-radius:12px;padding:8px;"></div>
-
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin:20px 0 12px;">Gol Segnati</h3>
-          <div id="golEntries"></div>
-          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('gol')">+ Aggiungi Marcatore</button>
-
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:8px;">🧤 Portieri — Gol Subiti</h3>
-          <p style="font-size:0.83rem;color:#888;margin-bottom:8px;">Inserisci solo i portieri che hanno subito gol. Chi è in campo e non è in questa lista otterrà <strong style="color:var(--verde)">+1 porta inviolata</strong>.</p>
-          <div id="golSubitiEntries"></div>
-          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:12px;" onclick="addEventEntry('golsubiti')">+ Aggiungi Portiere con Gol Subiti</button>
-
-          <div id="portaInviolataPreview" style="background:#f0f9eb;border:2px solid var(--verde3);border-radius:12px;padding:14px;margin-bottom:16px;display:none;">
-            <strong style="color:var(--verde);font-size:0.95rem;">🧤 Porta Inviolata — Portieri che la ricevono:</strong>
-            <div id="portaInviolataList" style="margin-top:8px;font-size:0.88rem;color:#333;"></div>
-          </div>
-
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Espulsioni</h3>
-          <div id="espulsiEntries"></div>
-          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('esp')">+ Aggiungi Espulsione</button>
-
-          <h3 style="font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:12px;">Autogol</h3>
-          <div id="autogolEntries"></div>
-          <button class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);margin-bottom:16px;" onclick="addEventEntry('autogol')">+ Aggiungi Autogol</button>
+          <div id="risultatiSquadreContainer"><p style="color:#aaa">Seleziona una giornata per iniziare.</p></div>
 
           <div style="margin-top:20px;">
-            <button class="btn btn-primary" onclick="salvaRisultati()">💾 Salva e Calcola Punteggi</button>
+            <button class="btn btn-primary" onclick="salvaRisultati()">&#128190; Salva e Calcola Punteggi</button>
           </div>
         </div>
       </div>

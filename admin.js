@@ -93,271 +93,253 @@ function renderGiornateAdmin() {
   }).join('') || '<p style="color:#aaa">Nessuna giornata creata.</p>';
 }
 
-// ── RISULTATI ────────────────────────────────────────────
+// -- RISULTATI -------------------------------------------
+// Punteggi fanta per evento (modificabili in un unico punto)
+const SCORING = {
+  golGiocatore: 3,   // ogni gol segnato (tutti i ruoli)
+  assist: 1,         // ogni assist
+  vittoria: 1,       // bonus vittoria (giocatori di movimento)
+  sconfitta: -1,     // malus sconfitta (giocatori di movimento)
+  portaInviolata: 1, // portiere in campo senza gol subiti
+  golSubito: -1,     // ogni gol subito (portiere)
+  ammonizione: -0.5, // cartellino giallo
+  espulsione: -1,    // cartellino rosso
+  autogol: -1,       // autorete
+};
+
+const RUOLO_LABEL = { P:'Portiere', D:'Difensore', C:'Centrocampista', A:'Attaccante' };
+
 function populateRisultatiSelects() {
   const sel = document.getElementById('selGiornataRis');
-  sel.innerHTML = '<option value="">—</option>' +
-    DB.giornate.filter(g => g.stato==='chiusa').map(g => `<option value="${g.id}">Giornata ${g.numero}</option>`).join('');
-
-  // Esiti squadre
-  const tbody = document.getElementById('esitiBody');
-  tbody.innerHTML = DB.squadre.map(s =>
-    `<tr><td><strong>${s.nome}</strong></td><td>
-      <select id="esito_sq_${s.id}">
-        <option value="">—</option>
-        <option value="V">Vittoria</option>
-        <option value="P">Pareggio</option>
-        <option value="S">Sconfitta</option>
-        <option value="NP">Non Partecipa</option>
-      </select>
-    </td></tr>`
-  ).join('');
-
-  // Lista giocatori in campo (tutti attivi, con checkbox)
-  renderGiocatoriCampoList('');
+  if (sel) {
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">&mdash;</option>' +
+      DB.giornate.filter(g => g.stato === 'chiusa').map(g => `<option value="${g.id}">Giornata ${g.numero}</option>`).join('');
+    if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
+  }
+  renderRisultatiSquadre();
 }
 
-let _giocatoriCampoChecked = new Set(); // IDs giocatori spuntati come "in campo"
+// Costruisce un accordion: una scheda per squadra con esito + rosa completa.
+function renderRisultatiSquadre() {
+  const cont = document.getElementById('risultatiSquadreContainer');
+  if (!cont) return;
+  const gid = parseInt(document.getElementById('selGiornataRis').value);
+  if (!gid) {
+    cont.innerHTML = '<p style="color:#aaa">Seleziona una giornata per iniziare.</p>';
+    return;
+  }
 
-function renderGiocatoriCampoList(q) {
-  const el = document.getElementById('giocatoriCampoList');
+  // Dati gia salvati per questa giornata (per pre-compilare)
+  const detById = {};
+  (DB.risultatiDettaglio || []).filter(r => r.giornata_id === gid).forEach(r => { detById[r.giocatore_id] = r; });
+
+  cont.innerHTML = DB.squadre.map(sq => {
+    const giocatori = DB.giocatori.filter(g => g.attivo && g.squadra_id === sq.id);
+    const rows = giocatori.map(g => renderGiocatoreRow(g, detById[g.id])).join('') ||
+      '<p style="color:#aaa;padding:8px 4px;">Nessun giocatore attivo per questa squadra.</p>';
+    return `<div class="ris-squadra" id="ris-sq-${sq.id}" data-nome="${sq.nome.toLowerCase()}">
+      <div class="ris-squadra-header" onclick="toggleRisSquadra(${sq.id})">
+        <div class="ris-squadra-title">
+          <span class="ris-squadra-toggle" id="ristoggle-${sq.id}">&#9654;</span>
+          <span class="ris-squadra-nome">${sq.nome}</span>
+          <span class="ris-squadra-count">${giocatori.length} giocatori</span>
+          <span class="ris-squadra-incampo" id="riscount-${sq.id}"></span>
+        </div>
+        <div class="ris-squadra-esito" onclick="event.stopPropagation()">
+          <label for="esito_sq_${sq.id}">Esito</label>
+          <select id="esito_sq_${sq.id}" onchange="onEsitoChange(${sq.id})">
+            <option value="">&mdash;</option>
+            <option value="V">Vittoria</option>
+            <option value="P">Pareggio</option>
+            <option value="S">Sconfitta</option>
+            <option value="NP">Non Partecipa</option>
+          </select>
+        </div>
+      </div>
+      <div class="ris-squadra-body" id="ris-body-${sq.id}">
+        <div class="ris-bulk">
+          <button type="button" class="btn btn-sm" style="background:var(--verde);color:#fff;border:none;" onclick="setTuttiInCampo(${sq.id},true)">Tutti in campo</button>
+          <button type="button" class="btn btn-sm" style="background:var(--bianco);border:2px solid var(--grigio);" onclick="setTuttiInCampo(${sq.id},false)">Nessuno</button>
+        </div>
+        <div class="ris-giocatori">${rows}</div>
+        <div class="ris-pi-preview" id="ris-pi-${sq.id}" style="display:none;"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Pre-imposta esiti salvati, apre le schede gia compilate, aggiorna anteprime
+  DB.squadre.forEach(sq => {
+    const detSq = (DB.risultatiDettaglio || []).find(r => {
+      const gioc = giocatoreById(r.giocatore_id);
+      return r.giornata_id === gid && gioc && gioc.squadra_id === sq.id && r.esitoSquadra;
+    });
+    if (detSq) {
+      const selEs = document.getElementById('esito_sq_' + sq.id);
+      if (selEs) selEs.value = detSq.esitoSquadra;
+      openRisSquadra(sq.id);
+    }
+    aggiornaPortaInviolataSquadra(sq.id);
+    aggiornaConteggioInCampo(sq.id);
+  });
+}
+
+function renderGiocatoreRow(g, det) {
+  const isP = g.ruolo === 'P';
+  const haG = det ? !!det.haGiocato : false;
+  const gol = det ? (det.gol || 0) : 0;
+  const assist = det ? (det.assist || 0) : 0;
+  const gs = det ? (det.golSubiti || 0) : 0;
+  const amm = det ? !!det.ammonito : false;
+  const esp = det ? !!det.espulso : false;
+  const ag = det ? !!det.autogol : false;
+  return `<div class="ris-gioc-row ${haG ? 'is-active' : ''}" id="ris-gioc-${g.id}" data-sq="${g.squadra_id}" data-ruolo="${g.ruolo}" data-nome="${g.nome.toLowerCase()}">
+    <label class="ris-gioc-main">
+      <input type="checkbox" id="rg_campo_${g.id}" ${haG ? 'checked' : ''} onchange="onGiocCampo(${g.id})" />
+      <span class="ris-gioc-nome">${g.nome}</span>
+      <span class="badge badge-${g.ruolo}">${RUOLO_LABEL[g.ruolo]}</span>
+    </label>
+    <div class="ris-gioc-eventi">
+      <span class="ris-ev"><label>&#9917; Gol</label><input type="number" id="rg_gol_${g.id}" min="0" max="15" value="${gol}" /></span>
+      <span class="ris-ev"><label>&#127921; Assist</label><input type="number" id="rg_assist_${g.id}" min="0" max="15" value="${assist}" /></span>
+      ${isP ? `<span class="ris-ev"><label>&#129496; Gol subiti</label><input type="number" id="rg_gs_${g.id}" min="0" max="20" value="${gs}" onchange="aggiornaPortaInviolataSquadra(${g.squadra_id})" /></span>` : ''}
+      <label class="ris-ev-check" title="Ammonizione"><input type="checkbox" id="rg_amm_${g.id}" ${amm ? 'checked' : ''} /> &#129000;</label>
+      <label class="ris-ev-check" title="Espulsione"><input type="checkbox" id="rg_esp_${g.id}" ${esp ? 'checked' : ''} /> &#128997;</label>
+      <label class="ris-ev-check" title="Autogol"><input type="checkbox" id="rg_ag_${g.id}" ${ag ? 'checked' : ''} /> AG</label>
+    </div>
+  </div>`;
+}
+
+function toggleRisSquadra(sqId) {
+  const card = document.getElementById('ris-sq-' + sqId);
+  if (!card) return;
+  card.classList.toggle('open');
+  const tg = document.getElementById('ristoggle-' + sqId);
+  if (tg) tg.innerHTML = card.classList.contains('open') ? '&#9660;' : '&#9654;';
+}
+
+function openRisSquadra(sqId) {
+  const card = document.getElementById('ris-sq-' + sqId);
+  if (!card || card.classList.contains('open')) return;
+  card.classList.add('open');
+  const tg = document.getElementById('ristoggle-' + sqId);
+  if (tg) tg.innerHTML = '&#9660;';
+}
+
+// Quando si sceglie un esito, apre automaticamente il menu della rosa
+function onEsitoChange(sqId) {
+  const v = document.getElementById('esito_sq_' + sqId)?.value;
+  if (v) openRisSquadra(sqId);
+}
+
+function onGiocCampo(gId) {
+  const row = document.getElementById('ris-gioc-' + gId);
+  if (row) row.classList.toggle('is-active', !!document.getElementById('rg_campo_' + gId)?.checked);
+  const sqId = parseInt(row?.getAttribute('data-sq'));
+  if (sqId) { aggiornaPortaInviolataSquadra(sqId); aggiornaConteggioInCampo(sqId); }
+}
+
+function setTuttiInCampo(sqId, val) {
+  DB.giocatori.filter(g => g.attivo && g.squadra_id === sqId).forEach(g => {
+    const cb = document.getElementById('rg_campo_' + g.id);
+    if (cb) cb.checked = val;
+    const row = document.getElementById('ris-gioc-' + g.id);
+    if (row) row.classList.toggle('is-active', val);
+  });
+  aggiornaPortaInviolataSquadra(sqId);
+  aggiornaConteggioInCampo(sqId);
+}
+
+function aggiornaConteggioInCampo(sqId) {
+  const el = document.getElementById('riscount-' + sqId);
   if (!el) return;
-  const lista = DB.giocatori.filter(g => {
-    if (!g.attivo) return false;
-    const sq = squadraById(g.squadra_id);
-    return !q || g.nome.toLowerCase().includes(q) || (sq && sq.nome.toLowerCase().includes(q));
+  const n = DB.giocatori.filter(g => g.attivo && g.squadra_id === sqId)
+    .filter(g => document.getElementById('rg_campo_' + g.id)?.checked).length;
+  el.textContent = n ? `${n} in campo` : '';
+}
+
+function aggiornaPortaInviolataSquadra(sqId) {
+  const el = document.getElementById('ris-pi-' + sqId);
+  if (!el) return;
+  const portieri = DB.giocatori.filter(g => g.attivo && g.ruolo === 'P' && g.squadra_id === sqId);
+  const inviolata = portieri.filter(g => {
+    const campo = document.getElementById('rg_campo_' + g.id)?.checked;
+    const gs = parseInt(document.getElementById('rg_gs_' + g.id)?.value) || 0;
+    return campo && gs === 0;
   });
-  const ruoloLabel = {P:'Portiere',D:'Difensore',C:'Centrocampista',A:'Attaccante'};
-  el.innerHTML = lista.map(g => {
-    const sq = squadraById(g.squadra_id);
-    const checked = _giocatoriCampoChecked.has(g.id) ? 'checked' : '';
-    return `<label class="check-label" style="padding:6px 8px;border-radius:8px;transition:background 0.1s;" onmouseover="this.style.background='#f0f9eb'" onmouseout="this.style.background=''">
-      <input type="checkbox" value="${g.id}" ${checked} onchange="toggleGiocatoreCampo(${g.id},this.checked)" style="width:16px;height:16px;accent-color:var(--verde3);" />
-      <span style="flex:1">${g.nome}</span>
-      <span style="color:#888;font-size:0.78rem;">${sq?sq.nome:''}</span>
-      <span class="badge badge-${g.ruolo}" style="font-size:0.7rem;">${ruoloLabel[g.ruolo]}</span>
-    </label>`;
-  }).join('');
-  aggiornaPortaInviolataPreview();
+  if (!inviolata.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = 'block';
+  el.innerHTML = `<strong style="color:var(--verde);">&#129496; Porta inviolata (+${SCORING.portaInviolata}):</strong> ${inviolata.map(g => g.nome).join(', ')}`;
 }
 
-function toggleGiocatoreCampo(id, val) {
-  if (val) _giocatoriCampoChecked.add(id);
-  else _giocatoriCampoChecked.delete(id);
-  aggiornaPortaInviolataPreview();
-  aggiornaSelectEventi();
-}
-
-function selezionaTuttiGiocatori(val) {
-  DB.giocatori.filter(g => g.attivo).forEach(g => {
-    if (val) _giocatoriCampoChecked.add(g.id);
-    else _giocatoriCampoChecked.delete(g.id);
+function filtraRisSquadre() {
+  const q = (document.getElementById('searchRisSquadra')?.value || '').toLowerCase().trim();
+  document.querySelectorAll('.ris-squadra').forEach(card => {
+    const nome = card.getAttribute('data-nome') || '';
+    let visibleRows = 0;
+    card.querySelectorAll('.ris-gioc-row').forEach(row => {
+      const match = !q || nome.includes(q) || (row.getAttribute('data-nome') || '').includes(q);
+      row.style.display = match ? '' : 'none';
+      if (match) visibleRows++;
+    });
+    const squadraMatch = !q || nome.includes(q);
+    card.style.display = (squadraMatch || visibleRows > 0) ? '' : 'none';
   });
-  renderGiocatoriCampoList(document.getElementById('searchGiocatoriCampo')?.value?.toLowerCase() || '');
-  aggiornaSelectEventi();
-}
-
-function filtraGiocatoriCampo() {
-  const q = document.getElementById('searchGiocatoriCampo').value.toLowerCase();
-  renderGiocatoriCampoList(q);
-}
-
-function aggiornaPortaInviolataPreview() {
-  // Portieri in campo che NON hanno gol subiti inseriti
-  const golSubitiIds = new Set();
-  for (let i = 1; i <= eventCounters.golsubiti; i++) {
-    const gEl = document.getElementById(`golsubiti_entry_${i}`);
-    if (!gEl) continue;
-    const pid = parseInt(document.getElementById(`gs_gioc_${i}`)?.value) || 0;
-    if (pid) golSubitiIds.add(pid);
-  }
-  const portaInvPortieri = DB.giocatori.filter(g =>
-    g.attivo && g.ruolo === 'P' &&
-    _giocatoriCampoChecked.has(g.id) &&
-    !golSubitiIds.has(g.id)
-  );
-  const preview = document.getElementById('portaInviolataPreview');
-  const list = document.getElementById('portaInviolataList');
-  if (!portaInvPortieri.length) {
-    preview.style.display = 'none'; return;
-  }
-  preview.style.display = 'block';
-  list.innerHTML = portaInvPortieri.map(g => {
-    const sq = squadraById(g.squadra_id);
-    return `✅ ${g.nome} (${sq?sq.nome:''})`;
-  }).join('<br>');
-}
-
-let eventCounters = {gol:0, golsubiti:0, esp:0, autogol:0};
-
-function allPlayersSelectOptions() {
-  // Solo giocatori che hanno la spunta "in campo"
-  const inCampo = DB.giocatori.filter(g => g.attivo && _giocatoriCampoChecked.has(g.id));
-  if (!inCampo.length) {
-    // fallback: se nessuno è ancora stato spuntato mostra tutti (utile al primo caricamento)
-    return DB.giocatori.filter(g=>g.attivo).map(g => {
-      const sq = squadraById(g.squadra_id);
-      return `<option value="${g.id}">${g.nome} (${sq?sq.nome:''}) — ${g.ruolo}</option>`;
-    }).join('');
-  }
-  return inCampo.map(g => {
-    const sq = squadraById(g.squadra_id);
-    return `<option value="${g.id}">${g.nome} (${sq?sq.nome:''}) — ${g.ruolo}</option>`;
-  }).join('');
-}
-
-function porteriSelectOptions() {
-  // Solo portieri in campo
-  const inCampo = DB.giocatori.filter(g => g.attivo && g.ruolo==='P' && _giocatoriCampoChecked.has(g.id));
-  if (!inCampo.length) {
-    return DB.giocatori.filter(g=>g.attivo&&g.ruolo==='P').map(g => {
-      const sq = squadraById(g.squadra_id);
-      return `<option value="${g.id}">${g.nome} (${sq?sq.nome:''})</option>`;
-    }).join('');
-  }
-  return inCampo.map(g => {
-    const sq = squadraById(g.squadra_id);
-    return `<option value="${g.id}">${g.nome} (${sq?sq.nome:''})</option>`;
-  }).join('');
-}
-
-// Aggiorna le select degli eventi già aperti dopo cambio checkbox
-function aggiornaSelectEventi() {
-  // Gol
-  for (let i=1; i<=eventCounters.gol; i++) {
-    const sel = document.getElementById(`gol_gioc_${i}`);
-    if (sel) { const v=sel.value; sel.innerHTML=`<option value="">— Giocatore —</option>${allPlayersSelectOptions()}`; sel.value=v; }
-  }
-  // Gol subiti
-  for (let i=1; i<=eventCounters.golsubiti; i++) {
-    const sel = document.getElementById(`gs_gioc_${i}`);
-    if (sel) { const v=sel.value; sel.innerHTML=`<option value="">— Portiere —</option>${porteriSelectOptions()}`; sel.value=v; }
-  }
-  // Espulsi
-  for (let i=1; i<=eventCounters.esp; i++) {
-    const sel = document.getElementById(`esp_gioc_${i}`);
-    if (sel) { const v=sel.value; sel.innerHTML=`<option value="">— Giocatore —</option>${allPlayersSelectOptions()}`; sel.value=v; }
-  }
-  // Autogol
-  for (let i=1; i<=eventCounters.autogol; i++) {
-    const sel = document.getElementById(`ag_gioc_${i}`);
-    if (sel) { const v=sel.value; sel.innerHTML=`<option value="">— Giocatore —</option>${allPlayersSelectOptions()}`; sel.value=v; }
-  }
-}
-
-function addEventEntry(tipo) {
-  const n = ++eventCounters[tipo];
-  const containerId = {gol:'golEntries',golsubiti:'golSubitiEntries',esp:'espulsiEntries',autogol:'autogolEntries'}[tipo];
-  const div = document.createElement('div');
-  div.className = 'event-entry';
-  div.id = `${tipo}_entry_${n}`;
-
-  if (tipo === 'gol') {
-    div.innerHTML = `<select id="gol_gioc_${n}" style="flex:2"><option value="">— Giocatore —</option>${allPlayersSelectOptions()}</select>
-      <input type="number" id="gol_num_${n}" value="1" min="1" max="10" style="width:70px;" title="Numero gol">
-      <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('gol_entry_${n}').remove()">✕</button>`;
-  } else if (tipo === 'golsubiti') {
-    div.innerHTML = `<select id="gs_gioc_${n}" style="flex:2" onchange="aggiornaPortaInviolataPreview()"><option value="">— Portiere —</option>${porteriSelectOptions()}</select>
-      <input type="number" id="gs_num_${n}" value="1" min="1" max="20" style="width:70px;" title="Gol subiti">
-      <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('golsubiti_entry_${n}').remove();aggiornaPortaInviolataPreview()">✕</button>`;
-  } else if (tipo === 'esp') {
-    div.innerHTML = `<select id="esp_gioc_${n}" style="flex:2"><option value="">— Giocatore —</option>${allPlayersSelectOptions()}</select>
-      <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('esp_entry_${n}').remove()">✕</button>`;
-  } else if (tipo === 'autogol') {
-    div.innerHTML = `<select id="ag_gioc_${n}" style="flex:2"><option value="">— Giocatore —</option>${allPlayersSelectOptions()}</select>
-      <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('autogol_entry_${n}').remove()">✕</button>`;
-  }
-
-  document.getElementById(containerId).appendChild(div);
 }
 
 function salvaRisultati() {
   const gid = parseInt(document.getElementById('selGiornataRis').value);
-  if (!gid) { showAlert('risultatiAlert','Seleziona una giornata.','error'); return; }
+  if (!gid) { showAlert('risultatiAlert', 'Seleziona una giornata.', 'error'); return; }
 
   const g = DB.giornate.find(x => x.id === gid);
-  if (!g) { showAlert('risultatiAlert','Giornata non trovata.','error'); return; }
-
-  // Raccoglie esiti squadre
-  const esitiSquadre = {};
-  DB.squadre.forEach(s => {
-    esitiSquadre[s.id] = document.getElementById(`esito_sq_${s.id}`)?.value || '';
-  });
-
-  // Raccoglie gol
-  const golMap = {};
-  for (let i=1; i<=eventCounters.gol; i++) {
-    const gEl = document.getElementById(`gol_entry_${i}`);
-    if (!gEl) continue;
-    const gid2 = parseInt(document.getElementById(`gol_gioc_${i}`)?.value)||0;
-    const gnum = parseInt(document.getElementById(`gol_num_${i}`)?.value)||1;
-    if (gid2) golMap[gid2] = (golMap[gid2]||0) + gnum;
-  }
-
-  // Gol subiti portieri
-  const golSubitiMap = {};
-  for (let i=1; i<=eventCounters.golsubiti; i++) {
-    const gEl = document.getElementById(`golsubiti_entry_${i}`);
-    if (!gEl) continue;
-    const pid = parseInt(document.getElementById(`gs_gioc_${i}`)?.value)||0;
-    const gnum = parseInt(document.getElementById(`gs_num_${i}`)?.value)||1;
-    if (pid) golSubitiMap[pid] = (golSubitiMap[pid]||0) + gnum;
-  }
-
-  // Espulsi
-  const espSet = new Set();
-  for (let i=1; i<=eventCounters.esp; i++) {
-    const gEl = document.getElementById(`esp_entry_${i}`);
-    if (!gEl) continue;
-    const pid = parseInt(document.getElementById(`esp_gioc_${i}`)?.value)||0;
-    if (pid) espSet.add(pid);
-  }
-
-  // Autogol
-  const autogolSet = new Set();
-  for (let i=1; i<=eventCounters.autogol; i++) {
-    const gEl = document.getElementById(`autogol_entry_${i}`);
-    if (!gEl) continue;
-    const pid = parseInt(document.getElementById(`ag_gioc_${i}`)?.value)||0;
-    if (pid) autogolSet.add(pid);
-  }
+  if (!g) { showAlert('risultatiAlert', 'Giornata non trovata.', 'error'); return; }
 
   // Rimuovi vecchi risultati per questa giornata
   DB.risultati = DB.risultati.filter(r => r.giornata_id !== gid);
   DB.punteggioGiornata = DB.punteggioGiornata.filter(p => p.giornata_id !== gid);
   DB.risultatiDettaglio = (DB.risultatiDettaglio || []).filter(r => r.giornata_id !== gid);
 
-  // Salva dettaglio per ogni giocatore attivo
-  DB.giocatori.filter(g => g.attivo).forEach(gioc => {
-    const haGiocato = _giocatoriCampoChecked.has(gioc.id);
-    const esito = esitiSquadre[gioc.squadra_id] || '';
+  // Salva dettaglio per ogni giocatore attivo, squadra per squadra
+  DB.giocatori.filter(gioc => gioc.attivo).forEach(gioc => {
+    const esito = document.getElementById('esito_sq_' + gioc.squadra_id)?.value || '';
+    const haGiocato = !!document.getElementById('rg_campo_' + gioc.id)?.checked;
+    const gol = parseInt(document.getElementById('rg_gol_' + gioc.id)?.value) || 0;
+    const assist = parseInt(document.getElementById('rg_assist_' + gioc.id)?.value) || 0;
+    const golSubiti = gioc.ruolo === 'P' ? (parseInt(document.getElementById('rg_gs_' + gioc.id)?.value) || 0) : 0;
+    const ammonito = !!document.getElementById('rg_amm_' + gioc.id)?.checked;
+    const espulso = !!document.getElementById('rg_esp_' + gioc.id)?.checked;
+    const autogol = !!document.getElementById('rg_ag_' + gioc.id)?.checked;
+
     let puntiAssegnati = 0;
     let portaInviolata = false;
 
     if (haGiocato && esito !== '' && esito !== 'NP') {
       if (gioc.ruolo === 'P') {
-        const gs = golSubitiMap[gioc.id] || 0;
-        portaInviolata = gs === 0;
-        if (portaInviolata) puntiAssegnati += 1;
-        puntiAssegnati -= gs;
+        portaInviolata = golSubiti === 0;
+        if (portaInviolata) puntiAssegnati += SCORING.portaInviolata;
+        puntiAssegnati += golSubiti * SCORING.golSubito;
       } else {
-        if (esito === 'V') puntiAssegnati += 1;
-        else if (esito === 'S') puntiAssegnati -= 1;
+        if (esito === 'V') puntiAssegnati += SCORING.vittoria;
+        else if (esito === 'S') puntiAssegnati += SCORING.sconfitta;
       }
-      puntiAssegnati += (golMap[gioc.id] || 0) * 3;
-      if (espSet.has(gioc.id)) puntiAssegnati -= 1;
-      if (autogolSet.has(gioc.id)) puntiAssegnati -= 1;
+      puntiAssegnati += gol * SCORING.golGiocatore;
+      puntiAssegnati += assist * SCORING.assist;
+      if (ammonito) puntiAssegnati += SCORING.ammonizione;
+      if (espulso) puntiAssegnati += SCORING.espulsione;
+      if (autogol) puntiAssegnati += SCORING.autogol;
     }
 
     DB.risultatiDettaglio.push({
       giornata_id: gid,
       giocatore_id: gioc.id,
       haGiocato,
-      gol: golMap[gioc.id] || 0,
-      golSubiti: golSubitiMap[gioc.id] || 0,
+      gol,
+      assist,
+      golSubiti,
       portaInviolata,
-      espulso: espSet.has(gioc.id),
-      autogol: autogolSet.has(gioc.id),
+      ammonito,
+      espulso,
+      autogol,
       esitoSquadra: esito,
       puntiAssegnati
     });
@@ -365,22 +347,18 @@ function salvaRisultati() {
 
   // Calcola punteggio per ogni utente con formazione in questa giornata
   const formazioniGiornata = DB.formazioni.filter(f => f.giornata_id === gid);
-
   formazioniGiornata.forEach(f => {
     const ids = [f.portiere_id, f.difensore_id, f.centrocampista_id, f.attaccante_id];
     let totale = 0;
-    ids.forEach(gid3 => {
-      const det = DB.risultatiDettaglio.find(r => r.giornata_id === gid && r.giocatore_id === gid3);
+    ids.forEach(pid => {
+      const det = DB.risultatiDettaglio.find(r => r.giornata_id === gid && r.giocatore_id === pid);
       if (det) totale += det.puntiAssegnati;
     });
     DB.punteggioGiornata.push({ utente_id: f.utente_id, giornata_id: gid, punti: totale });
   });
 
   saveToStorage();
-  showAlert('risultatiAlert', `✅ Risultati salvati! Punteggi calcolati per ${formazioniGiornata.length} formazioni.`, 'success');
-  // Reset giocatori in campo per la prossima sessione
-  _giocatoriCampoChecked.clear();
-  renderGiocatoriCampoList('');
+  showAlert('risultatiAlert', `&#9989; Risultati salvati! Punteggi calcolati per ${formazioniGiornata.length} formazioni.`, 'success');
 }
 
 // ── GESTIONE GIOCATORI ADMIN ─────────────────────────────

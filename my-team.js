@@ -107,8 +107,10 @@ function renderStoricoFormazioni() {
       if (det) {
         if (!det.haGiocato) badges.push('<span class="storico-badge storico-badge-np">NP</span>');
         if (det.gol > 0) badges.push(`<span class="storico-badge storico-badge-gol">⚽ ${det.gol > 1 ? 'x'+det.gol : ''}</span>`);
+        if (det.assist > 0) badges.push(`<span class="storico-badge storico-badge-assist">🎯 ${det.assist > 1 ? 'x'+det.assist : ''}</span>`);
         if (det.portaInviolata) badges.push('<span class="storico-badge storico-badge-pi">🧤 PI</span>');
         if (det.golSubiti > 0) badges.push(`<span class="storico-badge storico-badge-gs">-${det.golSubiti} GS</span>`);
+        if (det.ammonito) badges.push('<span class="storico-badge storico-badge-amm">🟨</span>');
         if (det.espulso) badges.push('<span class="storico-badge storico-badge-esp">🟥</span>');
         if (det.autogol) badges.push('<span class="storico-badge storico-badge-ag">AG</span>');
         if (det.esitoSquadra === 'V') badges.push('<span class="storico-badge storico-badge-v">V</span>');
